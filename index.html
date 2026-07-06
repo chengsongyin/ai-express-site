@@ -93,6 +93,54 @@
     outline-offset: 3px;
   }
 
+  .btn-hero {
+    position: relative;
+    isolation: isolate;
+    color: #faf9f5;
+    background: linear-gradient(180deg, #232320 0%, #141413 65%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.08) inset,
+      0 12px 32px -10px rgba(20, 20, 19, 0.5),
+      0 0 0 1px rgba(217, 119, 87, 0.2);
+  }
+  .btn-hero::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
+    border-radius: inherit;
+    background: radial-gradient(65% 140% at 50% 50%, rgba(217, 119, 87, 0.7), transparent 72%);
+    filter: blur(18px);
+    opacity: 0.55;
+    z-index: -1;
+    animation: heroGlowPulse 3.4s ease-in-out infinite;
+  }
+  @keyframes heroGlowPulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.65; }
+  }
+  .btn-hero:hover {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.14) inset,
+      0 18px 44px -10px rgba(217, 119, 87, 0.55),
+      0 0 0 1px rgba(217, 119, 87, 0.45);
+  }
+  .btn-hero:hover::before {
+    opacity: 0.9;
+  }
+  .btn-hero:active {
+    transform: scale(0.97);
+  }
+  .btn-hero:focus-visible {
+    outline: 2px solid #d97757;
+    outline-offset: 3px;
+  }
+  .btn-hero .arrow-icon {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .btn-hero:hover .arrow-icon {
+    transform: translateX(3px);
+  }
+
   .btn-ghost {
     border: 1px solid rgba(20, 20, 19, 0.18);
     color: #141413;
@@ -301,8 +349,9 @@
     </p>
 
     <div class="fade-up delay-3 mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-      <a href="#agentic" class="btn-primary rounded-full px-8 py-4 font-semibold transition-shadow duration-300 w-full sm:w-auto text-center">
-        Browse the Playbook
+      <a href="#agentic" class="btn-hero inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 font-semibold transition-shadow duration-300 w-full sm:w-auto text-center">
+        <span class="relative z-10">Browse the Playbook</span>
+        <svg class="arrow-icon relative z-10 w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
       </a>
       <a href="#how-it-works" class="btn-ghost rounded-full px-8 py-4 font-semibold transition-colors duration-300 w-full sm:w-auto text-center">
         See How It Works

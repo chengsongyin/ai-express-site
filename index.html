@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Express — The Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#141413',
+          cream: {
+            DEFAULT: '#faf9f5',
+            100: '#f0eee6',
+          },
+          brandblue: '#d97757',
+          midblue: '#c6613f',
+          teal: '#e8c9a0',
+          slate: '#5e5d59',
+          fog: '#3d3d3a',
+          amber: '#f4bf4f',
+        },
+        fontFamily: {
+          display: ['Newsreader', 'serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html { background: #faf9f5; }
+  body {
+    background-color: #faf9f5;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .noise {
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+
+  .glow-text {
+    text-shadow: 0 0 30px rgba(217, 119, 87, 0.3), 0 0 80px rgba(217, 119, 87, 0.15);
+  }
+
+  .hero-gradient {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(217, 119, 87, 0.16), transparent 45%),
+      radial-gradient(circle at 85% 0%, rgba(244, 191, 79, 0.18), transparent 50%),
+      radial-gradient(circle at 50% 100%, rgba(232, 201, 160, 0.3), transparent 60%),
+      #faf9f5;
+  }
+
+  .card-surface {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(240, 238, 230, 0.55));
+    border: 1px solid rgba(217, 119, 87, 0.16);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.7) inset,
+      0 20px 40px -24px rgba(20, 20, 19, 0.12);
+  }
+
+  .card-surface:hover {
+    border-color: rgba(217, 119, 87, 0.4);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 0 0 1px rgba(217, 119, 87, 0.18),
+      0 30px 60px -28px rgba(217, 119, 87, 0.22),
+      0 20px 40px -20px rgba(20, 20, 19, 0.15);
+  }
+
+  .btn-primary {
+    background: #141413;
+    color: #faf9f5;
+    box-shadow: 0 10px 30px -10px rgba(20, 20, 19, 0.3), 0 4px 10px -4px rgba(20,20,19,0.2);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 14px 34px -8px rgba(217, 119, 87, 0.45), 0 4px 10px -4px rgba(20,20,19,0.25);
+  }
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+  .btn-primary:focus-visible {
+    outline: 2px solid #d97757;
+    outline-offset: 3px;
+  }
+
+  .btn-ghost {
+    border: 1px solid rgba(20, 20, 19, 0.18);
+    color: #141413;
+  }
+  .btn-ghost:hover {
+    border-color: rgba(217, 119, 87, 0.6);
+    background: rgba(217, 119, 87, 0.08);
+  }
+  .btn-ghost:focus-visible {
+    outline: 2px solid #d97757;
+    outline-offset: 3px;
+  }
+  .btn-ghost:active {
+    transform: scale(0.97);
+  }
+
+  .nav-link {
+    position: relative;
+    color: #5e5d59;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -6px;
+    height: 2px;
+    background: #d97757;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+  .nav-link:hover {
+    color: #141413;
+  }
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+  .nav-link:focus-visible {
+    outline: 2px solid #d97757;
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .icon-badge {
+    background: linear-gradient(160deg, rgba(217, 119, 87, 0.16), rgba(244, 191, 79, 0.12));
+    border: 1px solid rgba(217, 119, 87, 0.25);
+  }
+
+  .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.18em;
+  }
+
+  .thumb {
+    position: relative;
+    overflow: hidden;
+  }
+  .thumb img {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .thumb:hover img {
+    transform: scale(1.06);
+  }
+  .thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(20,20,19,0.8), rgba(20,20,19,0.05) 55%);
+    mix-blend-mode: multiply;
+  }
+
+  .play-badge {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+  }
+  .thumb:hover .play-badge, .play-standalone:hover .play-badge {
+    transform: translate(-50%, -50%) scale(1.12);
+    background: #d97757;
+  }
+
+  .fade-up {
+    animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .delay-1 { animation-delay: 0.08s; }
+  .delay-2 { animation-delay: 0.16s; }
+  .delay-3 { animation-delay: 0.24s; }
+
+  input[type="email"]:focus-visible {
+    outline: 2px solid #d97757;
+    outline-offset: 2px;
+  }
+
+  .section-divider {
+    background: linear-gradient(90deg, transparent, rgba(217,119,87,0.3), transparent);
+    height: 1px;
+  }
+
+  .section-num {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(217, 119, 87, 0.45);
+  }
+
+  .feature-cell {
+    border-top: 1px solid rgba(20,20,19,0.08);
+  }
+
+  .mockup-frame {
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(240,238,230,0.7));
+    border: 1px solid rgba(217,119,87,0.18);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 30px 60px -34px rgba(20,20,19,0.18);
+  }
+  .mockup-bar {
+    background: rgba(20,20,19,0.03);
+    border-bottom: 1px solid rgba(20,20,19,0.08);
+  }
+  .mockup-dot { background: rgba(20,20,19,0.18); }
+
+  .code-card {
+    background: #141413;
+    border: 1px solid rgba(217,119,87,0.3);
+  }
+  .code-card .ln { color: #8a8680; }
+  .code-card .kw { color: #d97757; }
+  .code-card .val { color: #f4bf4f; }
+  .code-card .str { color: #7fd1a8; }
+
+  .pill-nav-btn {
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .pill-menu {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    transform-origin: bottom center;
+  }
+  .pill-menu[data-open="false"] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    pointer-events: none;
+  }
+  .pill-menu[data-open="true"] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .pill-item.is-active {
+    color: #141413;
+    background: rgba(217,119,87,0.14);
+  }
+
+  .price-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(240,238,230,0.55));
+    border: 1px solid rgba(217,119,87,0.16);
+  }
+  .price-card.is-featured {
+    border-color: rgba(217,119,87,0.5);
+    box-shadow: 0 0 0 1px rgba(217,119,87,0.22), 0 30px 60px -30px rgba(217,119,87,0.3);
+  }
+
+  .wavy-canvas {
+    filter: blur(6px);
+  }
+</style>
+</head>
+<body class="text-fog antialiased">
+
+<!-- NAV -->
+<header class="fixed top-0 inset-x-0 z-50 border-b border-ink/5 bg-cream/80 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brandblue rounded-md">
+      <img src="brand_assets/AI_EXPRESS_LOGO.png" alt="AI Express" class="h-9 w-auto" />
+    </a>
+    <nav class="hidden md:flex items-center gap-10 kicker text-xs uppercase">
+      <a href="#how-it-works" class="nav-link pb-1">How It Works</a>
+      <a href="#agentic" class="nav-link pb-1">The Playbook</a>
+      <a href="#about" class="nav-link pb-1">About</a>
+      <a href="#faq" class="nav-link pb-1">FAQ</a>
+    </nav>
+    <a href="#subscribe" class="btn-primary hidden sm:inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-shadow duration-300">
+      Subscribe Free
+    </a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="top" class="hero-gradient relative pt-40 pb-28 lg:pt-48 lg:pb-36 overflow-hidden">
+  <svg class="noise" xmlns="http://www.w3.org/2000/svg">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)"/>
+  </svg>
+
+  <div class="absolute -top-24 -right-24 w-[36rem] h-[36rem] rounded-full bg-brandblue/10 blur-3xl"></div>
+  <div class="absolute bottom-0 left-0 w-[28rem] h-[28rem] rounded-full bg-teal/20 blur-3xl"></div>
+
+  <div class="relative max-w-5xl mx-auto px-6 lg:px-10 text-center">
+    <p class="fade-up kicker text-brandblue text-xs uppercase inline-flex items-center gap-2 border border-brandblue/25 rounded-full px-4 py-1.5 bg-brandblue/5">
+      <span class="w-1.5 h-1.5 rounded-full bg-brandblue"></span>
+      The full playbook, updated as agentic AI moves
+    </p>
+
+    <h1 class="fade-up delay-1 font-display font-extrabold text-ink text-5xl sm:text-6xl lg:text-7xl leading-[1.05] tracking-[-0.03em] mt-8">
+      AI, <span class="text-brandblue glow-text">Unlocked.</span>
+    </h1>
+
+    <p class="fade-up delay-2 mt-7 text-lg sm:text-xl text-fog leading-relaxed max-w-2xl mx-auto">
+      Everything we teach on the channel, mapped in one place — ten areas, one honest tutorial at a time. No coding. No jargon. Just what to try this week.
+    </p>
+
+    <div class="fade-up delay-3 mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+      <a href="#agentic" class="btn-primary rounded-full px-8 py-4 font-semibold transition-shadow duration-300 w-full sm:w-auto text-center">
+        Browse the Playbook
+      </a>
+      <a href="#how-it-works" class="btn-ghost rounded-full px-8 py-4 font-semibold transition-colors duration-300 w-full sm:w-auto text-center">
+        See How It Works
+      </a>
+    </div>
+
+    <div class="fade-up delay-3 mt-16 grid grid-cols-3 gap-6 max-w-lg mx-auto kicker text-xs uppercase text-fog/70">
+      <div>
+        <p class="text-ink text-2xl font-semibold font-mono">40K+</p>
+        <p class="mt-1">Subscribers</p>
+      </div>
+      <div>
+        <p class="text-ink text-2xl font-semibold font-mono">120+</p>
+        <p class="mt-1">Tutorials</p>
+      </div>
+      <div>
+        <p class="text-ink text-2xl font-semibold font-mono">0</p>
+        <p class="mt-1">Code required</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+<!-- CAN I DO THIS -->
+<section id="how-it-works" class="py-24 lg:py-32 relative">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="max-w-2xl">
+      <p class="kicker text-brandblue text-xs uppercase">The questions everyone asks first</p>
+      <h2 class="font-display font-bold text-ink text-3xl sm:text-4xl lg:text-5xl tracking-[-0.02em] mt-4">
+        Can I actually do this?
+      </h2>
+      <p class="mt-5 text-fog leading-relaxed text-lg">
+        Yes — and you don't need a technical background to prove it. Every video answers one honest question, so you always know exactly what you're getting.
+      </p>
+    </div>
+
+    <div class="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="card-surface rounded-2xl p-7 transition-all duration-300">
+        <div class="icon-badge w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-brandblue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <h3 class="font-display font-semibold text-ink text-lg">Transformation Stories</h3>
+        <p class="mt-3 text-sm text-fog leading-relaxed">Real people, real before-and-afters. Proof that this works for someone who started exactly where you are.</p>
+      </div>
+
+      <div class="card-surface rounded-2xl p-7 transition-all duration-300">
+        <div class="icon-badge w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-brandblue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <h3 class="font-display font-semibold text-ink text-lg">Step-by-Step Tutorials</h3>
+        <p class="mt-3 text-sm text-fog leading-relaxed">Follow along in real time. Every click, every instruction, explained in plain English — nothing assumed.</p>
+      </div>
+
+      <div class="card-surface rounded-2xl p-7 transition-all duration-300">
+        <div class="icon-badge w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-brandblue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <h3 class="font-display font-semibold text-ink text-lg">Quick Wins</h3>
+        <p class="mt-3 text-sm text-fog leading-relaxed">Short videos that hand you something useful to try today — no multi-week course required.</p>
+      </div>
+
+      <div class="card-surface rounded-2xl p-7 transition-all duration-300">
+        <div class="icon-badge w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-brandblue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a4 4 0 115.657 0M9.879 17h4.243"/></svg>
+        </div>
+        <h3 class="font-display font-semibold text-ink text-lg">Myth-Busting</h3>
+        <p class="mt-3 text-sm text-fog leading-relaxed">Straight answers about what AI can't do yet, too — because trust matters more than hype.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     THE PLAYBOOK — 10 SECTIONS (Shopify Editions-style clone)
+     ========================================================= -->
+
+<!-- 01 AGENTIC AI -->
+<section id="agentic" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">01</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">Agentic AI</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mb-14">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">AI that takes the action, not just the answer</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">Most AI tools give you an answer and stop. Agentic AI — AI that takes actions for you, step by step — keeps going: it opens the file, fills in the form, sends the message. This is the whole reason AI Express exists.</p>
+        <a href="#" class="nav-link kicker text-xs uppercase mt-5 inline-block pb-1">Watch: what "agentic" actually means &rarr;</a>
+      </div>
+    </div>
+
+    <a href="#" class="play-standalone group block mb-20">
+      <div class="thumb relative rounded-2xl aspect-video max-w-4xl mx-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-brandblue">
+        <img src="https://placehold.co/1280x720/141413/d97757?text=Watch%3A+Agentic+AI+Do+a+Real+Task" alt="See agentic AI complete a real task, start to finish" class="w-full h-full object-cover" />
+        <span class="play-badge absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-white/90 flex items-center justify-center">
+          <svg class="w-6 h-6 text-ink ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+      </div>
+    </a>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Claude Cowork, explained in plain English</h4>
+        <p class="mt-3 text-sm leading-relaxed">Claude's desktop tool works like an assistant sitting next to your computer — you say what you need, it clicks through the steps itself.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">What a "connector" actually does</h4>
+        <p class="mt-3 text-sm leading-relaxed">A connector is a plugin that lets Claude talk to apps like Gmail or Sheets, so it can act on real accounts, not just chat about them.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">AI helpers that split up the work</h4>
+        <p class="mt-3 text-sm leading-relaxed">For bigger jobs, Claude sends out AI helpers to handle different pieces at once, then brings the results back together.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">The instruction that changes everything</h4>
+        <p class="mt-3 text-sm leading-relaxed">The instruction you give Claude is the whole interface. We show you the exact wording that gets a task actually finished.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">When it gets it wrong</h4>
+        <p class="mt-3 text-sm leading-relaxed">Agentic AI still makes mistakes. We show the failures on camera too, so you know what to double-check before you trust it.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Multi-step tasks, start to finish</h4>
+        <p class="mt-3 text-sm leading-relaxed">Clean up a spreadsheet, draft and send ten emails, book a trip — one instruction, several actions, no babysitting each step.</p>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mt-24 mb-14">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">The starter kit for your first agentic task</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">Every new subscriber gets our free starter prompts and a 12-minute walkthrough — no account, no signup form, just the instructions that got us started.</p>
+        <a href="#subscribe" class="nav-link kicker text-xs uppercase mt-5 inline-block pb-1">Get the starter kit &rarr;</a>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Free prompt library</h4>
+        <p class="mt-3 text-sm leading-relaxed">Copy-paste instructions for the ten tasks people ask us about most.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Weekly office hours</h4>
+        <p class="mt-3 text-sm leading-relaxed">Bring your setup, we troubleshoot it live — no question is too basic.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A community for troubleshooting</h4>
+        <p class="mt-3 text-sm leading-relaxed">A place to ask "why isn't this working" and get an answer the same day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 SIDEKICK -->
+<section id="sidekick" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">02</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">Your Sidekick</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mb-14">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">Claude works with the apps you already have open</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">You don't need new software to get started. Claude connects to the tools already on your computer — email, calendar, spreadsheets — and starts helping right inside them.</p>
+        <a href="#" class="nav-link kicker text-xs uppercase mt-5 inline-block pb-1">See which apps Claude connects to &rarr;</a>
+      </div>
+    </div>
+
+    <div class="mockup-frame rounded-2xl overflow-hidden max-w-4xl mx-auto mb-20">
+      <div class="mockup-bar h-10 flex items-center gap-2 px-4">
+        <span class="mockup-dot w-2.5 h-2.5 rounded-full"></span>
+        <span class="mockup-dot w-2.5 h-2.5 rounded-full"></span>
+        <span class="mockup-dot w-2.5 h-2.5 rounded-full"></span>
+        <span class="kicker text-[10px] text-fog/50 ml-2">claude.ai — your assistant</span>
+      </div>
+      <div class="p-8 sm:p-10">
+        <p class="kicker text-xs text-brandblue">TODAY, 8:14 AM</p>
+        <p class="font-display font-semibold text-ink text-xl sm:text-2xl mt-2">Your inbox is sorted. Three replies are ready for your OK.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <span class="rounded-full bg-ink/5 border border-ink/10 px-4 py-2 text-xs kicker">Ask anything</span>
+          <span class="rounded-full bg-ink/5 border border-ink/10 px-4 py-2 text-xs kicker">Review 3 drafts</span>
+          <span class="rounded-full bg-ink/5 border border-ink/10 px-4 py-2 text-xs kicker">Weekly summary</span>
+        </div>
+        <div class="mt-8 grid sm:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-ink/5 border border-ink/10 p-4">
+            <p class="text-xs text-fog">Inbox cleared</p>
+            <p class="font-mono text-ink text-lg mt-1">22 &rarr; 3</p>
+          </div>
+          <div class="rounded-xl bg-ink/5 border border-ink/10 p-4">
+            <p class="text-xs text-fog">Time saved today</p>
+            <p class="font-mono text-ink text-lg mt-1">47 min</p>
+          </div>
+          <div class="rounded-xl bg-ink/5 border border-ink/10 p-4">
+            <p class="text-xs text-fog">Follow-ups due</p>
+            <p class="font-mono text-ink text-lg mt-1">2</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Guidance before you ask</h4>
+        <p class="mt-3 text-sm leading-relaxed">Claude opens with a suggestion, not a blank box, so you always know what to try first.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Follow-up questions, not guesswork</h4>
+        <p class="mt-3 text-sm leading-relaxed">When your instruction is unclear, Claude asks a quick question instead of guessing wrong.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Keeps working while you don't</h4>
+        <p class="mt-3 text-sm leading-relaxed">Start a task, switch to email, come back — Claude's still going in the background.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Claude on your phone</h4>
+        <p class="mt-3 text-sm leading-relaxed">Ask a question from your phone or Apple Watch and get a real answer about your own files.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Drafts your replies</h4>
+        <p class="mt-3 text-sm leading-relaxed">Claude reads a message and writes a reply in your voice, ready for your approval before it sends.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Explains its own steps</h4>
+        <p class="mt-3 text-sm leading-relaxed">Ask "why did you do that" and Claude walks back through its own reasoning in plain English.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 LEARN ONLINE -->
+<section id="online" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">03</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">Learn Online</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mb-14">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">Your always-on tutor</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">Every tutorial lives in one searchable library. Ask a question in your own words — typos and all — and get the exact video that answers it.</p>
+        <a href="#" class="nav-link kicker text-xs uppercase mt-5 inline-block pb-1">Search the tutorial library &rarr;</a>
+      </div>
+    </div>
+
+    <div class="relative rounded-2xl overflow-hidden max-w-4xl mx-auto mb-20 border border-ink/10">
+      <img src="https://placehold.co/1280x640/f0eee6/141413?text=AI+Express+Library" alt="AI Express tutorial library" class="w-full h-full object-cover" />
+      <div class="absolute inset-0" style="background:linear-gradient(to top, rgba(250,249,245,0.9), rgba(250,249,245,0.15) 60%);"></div>
+      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 w-[88%] sm:w-3/4">
+        <div class="mockup-frame rounded-full flex items-center gap-3 px-5 py-3">
+          <svg class="w-4 h-4 text-brandblue shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <span class="text-sm text-ink/90">how do i automate emials</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Search that understands typos</h4>
+        <p class="mt-3 text-sm leading-relaxed">Type it however it comes out — you'll still land on the right video.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A path, not a playlist</h4>
+        <p class="mt-3 text-sm leading-relaxed">We map the order that actually builds understanding, so you're never lost on episode 40.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Progress that follows you</h4>
+        <p class="mt-3 text-sm leading-relaxed">Pick up on your laptop right where you left off on your phone.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Notes on any device</h4>
+        <p class="mt-3 text-sm leading-relaxed">Save timestamps and your own notes from mobile, then read them back later.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Sign in once, stay in</h4>
+        <p class="mt-3 text-sm leading-relaxed">Your account stays signed in for a year, so you're never re-logging in mid-tutorial.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Course discounts for members</h4>
+        <p class="mt-3 text-sm leading-relaxed">Members get every paid workshop at a locked-in lower price.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Find a study partner</h4>
+        <p class="mt-3 text-sm leading-relaxed">Match with someone else learning the same tool, at the same stage you're at.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Verified completion badges</h4>
+        <p class="mt-3 text-sm leading-relaxed">Finish a track and get a badge you can actually put on LinkedIn.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 REAL-WORLD WINS -->
+<section id="wins" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">04</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">Real-World Wins</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mb-14">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">Proof this works outside a browser tab</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">Anyone can demo a tool in a controlled video. These are members who took it into their actual business — with the messy inbox and real deadlines to prove it.</p>
+        <a href="#" class="nav-link kicker text-xs uppercase mt-5 inline-block pb-1">Watch the transformation stories &rarr;</a>
+      </div>
+    </div>
+
+    <a href="#" class="play-standalone group flex items-center justify-center mb-20">
+      <span class="play-badge relative w-20 h-20 rounded-full bg-white/90 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-brandblue">
+        <svg class="w-7 h-7 text-ink ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </span>
+    </a>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A bakery owner automated her inventory emails</h4>
+        <p class="mt-3 text-sm leading-relaxed">Saves four hours a week, with no spreadsheet training required.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A real estate agent drafts listings in minutes</h4>
+        <p class="mt-3 text-sm leading-relaxed">What used to take an hour of writing now takes one voice note.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A teacher built her own grading assistant</h4>
+        <p class="mt-3 text-sm leading-relaxed">Claude reads submissions against her rubric and flags what needs a human look.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">An Etsy shop syncs orders automatically</h4>
+        <p class="mt-3 text-sm leading-relaxed">No more copy-pasting between tabs every morning before coffee.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A freelancer bills clients without spreadsheets</h4>
+        <p class="mt-3 text-sm leading-relaxed">Claude tracks hours from her calendar and drafts the invoice itself.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A non-profit runs its newsletter on autopilot</h4>
+        <p class="mt-3 text-sm leading-relaxed">One volunteer now does the job that used to take three people.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 MARKETING WITH AI -->
+<section id="marketing" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">05</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">Marketing With AI</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mb-14">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">Introducing Content Autopilot</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">Plan a week of posts in one sitting. Claude keeps your voice, hits your schedule, and flags anything before it goes out — you stay in control of what's published.</p>
+        <a href="#" class="nav-link kicker text-xs uppercase mt-5 inline-block pb-1">Read about automating your content &rarr;</a>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-20 max-w-3xl mx-auto">
+      <div class="icon-badge w-14 h-14 rounded-2xl flex items-center justify-center"><span class="kicker text-[10px]">IG</span></div>
+      <div class="icon-badge w-14 h-14 rounded-2xl flex items-center justify-center"><span class="kicker text-[10px]">TT</span></div>
+      <div class="icon-badge w-14 h-14 rounded-2xl flex items-center justify-center"><span class="kicker text-[10px]">YT</span></div>
+      <div class="icon-badge w-14 h-14 rounded-2xl flex items-center justify-center"><span class="kicker text-[10px]">SMS</span></div>
+      <div class="icon-badge w-14 h-14 rounded-2xl flex items-center justify-center"><span class="kicker text-[10px]">MAIL</span></div>
+      <div class="icon-badge w-14 h-14 rounded-2xl flex items-center justify-center"><span class="kicker text-[10px]">IN</span></div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A week of posts from one prompt</h4>
+        <p class="mt-3 text-sm leading-relaxed">Describe the week, and get drafts ready for every platform you post to.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Claude writes in your voice</h4>
+        <p class="mt-3 text-sm leading-relaxed">Feed it five old posts and it matches your tone, not a generic one.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Replies that sound like a person</h4>
+        <p class="mt-3 text-sm leading-relaxed">Auto-drafted comment replies that you approve before they go live.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Subject lines that get opened</h4>
+        <p class="mt-3 text-sm leading-relaxed">Claude tests a few options and tells you which one it'd pick, and why.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">One video becomes ten posts</h4>
+        <p class="mt-3 text-sm leading-relaxed">Turn a single long video into clips, captions, and a newsletter blurb.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Consent handled the right way</h4>
+        <p class="mt-3 text-sm leading-relaxed">Email and SMS opt-ins are tracked automatically, so you stay compliant without a spreadsheet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 DAILY OPERATIONS -->
+<section id="operations" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">06</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">Daily Operations</h2>
+    </div>
+
+    <p class="text-fog leading-relaxed text-lg max-w-2xl mb-16">The unglamorous stuff — inbox, calendar, files — is where agentic AI quietly gives back the most time. Here's what members automate first.</p>
+
+    <div class="mb-4">
+      <p class="kicker text-brandblue text-xs uppercase mb-6">Inbox</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">Sorts itself every morning</h4>
+          <p class="mt-3 text-sm leading-relaxed">Claude reads new mail and files it before you even open your inbox.</p>
+        </div>
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">Drafts replies overnight</h4>
+          <p class="mt-3 text-sm leading-relaxed">Wake up to answers waiting for your yes or no.</p>
+        </div>
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">Flags what's actually urgent</h4>
+          <p class="mt-3 text-sm leading-relaxed">No more scanning fifty subject lines to find the one that matters.</p>
+        </div>
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">One summary, not fifty emails</h4>
+          <p class="mt-3 text-sm leading-relaxed">A five-line digest of everything that came in overnight.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 mb-4">
+      <p class="kicker text-brandblue text-xs uppercase mb-6">Calendar</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">Finds a time everyone can do</h4>
+          <p class="mt-3 text-sm leading-relaxed">Claude checks calendars and proposes options — you just pick one.</p>
+        </div>
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">Reschedules conflicts for you</h4>
+          <p class="mt-3 text-sm leading-relaxed">Double-booked? Claude messages the other person and offers new times.</p>
+        </div>
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">Protects focus time automatically</h4>
+          <p class="mt-3 text-sm leading-relaxed">Blocks off the hours you actually need to get work done.</p>
+        </div>
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">A digest, not fifty pings</h4>
+          <p class="mt-3 text-sm leading-relaxed">One check-in each morning instead of constant notifications.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16">
+      <p class="kicker text-brandblue text-xs uppercase mb-6">Files</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">Organizes downloads automatically</h4>
+          <p class="mt-3 text-sm leading-relaxed">Screenshots, invoices, and PDFs sorted into folders on their own.</p>
+        </div>
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">Renames files consistently</h4>
+          <p class="mt-3 text-sm leading-relaxed">No more "Untitled_final_v3_ACTUALFINAL.docx."</p>
+        </div>
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">Finds a file by describing it</h4>
+          <p class="mt-3 text-sm leading-relaxed">"The invoice from the plumber last spring" is enough to find it.</p>
+        </div>
+        <div class="feature-cell pt-8">
+          <h4 class="font-display font-semibold text-ink">A gentle nudge to back things up</h4>
+          <p class="mt-3 text-sm leading-relaxed">Claude reminds you before you lose something important.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 THE APP -->
+<section id="app" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">07</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">The App</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mb-14">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">Everything, from your pocket</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">The full library and community, built for the moments between meetings — not just the couch at night.</p>
+        <a href="#" class="nav-link kicker text-xs uppercase mt-5 inline-block pb-1">Get the AI Express app &rarr;</a>
+      </div>
+    </div>
+
+    <div class="flex justify-center mb-20">
+      <div class="relative w-56 sm:w-64">
+        <div class="mockup-frame rounded-[2.2rem] p-3">
+          <div class="rounded-[1.6rem] overflow-hidden bg-cream-100">
+            <div class="mockup-bar h-6 flex items-center justify-center">
+              <span class="w-16 h-1.5 rounded-full mockup-dot"></span>
+            </div>
+            <div class="p-4">
+              <p class="kicker text-[10px] text-brandblue">TODAY</p>
+              <p class="font-display font-semibold text-ink text-sm mt-1">3-day streak. One quick win waiting.</p>
+              <div class="mt-4 rounded-xl bg-ink/5 border border-ink/10 aspect-video flex items-center justify-center">
+                <span class="play-badge w-9 h-9 rounded-full bg-white/90 flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-ink ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </div>
+              <div class="mt-4 flex gap-2">
+                <span class="rounded-full bg-ink/5 border border-ink/10 px-3 py-1.5 text-[10px] kicker">Community</span>
+                <span class="rounded-full bg-ink/5 border border-ink/10 px-3 py-1.5 text-[10px] kicker">Ask Claude</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">The full library, offline</h4>
+        <p class="mt-3 text-sm leading-relaxed">Download a tutorial before a flight and watch with no signal.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Reminders that don't nag</h4>
+        <p class="mt-3 text-sm leading-relaxed">One nudge to keep your streak going, not five a day.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A quick win for a five-minute wait</h4>
+        <p class="mt-3 text-sm leading-relaxed">Short lessons sized for a coffee line, not a couch session.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">The community feed, wherever you are</h4>
+        <p class="mt-3 text-sm leading-relaxed">See what other members built today, right from your phone.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Ask Claude from your lock screen</h4>
+        <p class="mt-3 text-sm leading-relaxed">A shortcut for quick questions without opening five apps first.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Sync your progress everywhere</h4>
+        <p class="mt-3 text-sm leading-relaxed">Start on your phone, finish on your laptop, without losing your place.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 MEMBERSHIP -->
+<section id="membership" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">08</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">Membership</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mb-16">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">Simple pricing, no surprise upsells</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">The channel stays free forever. Membership just adds the workshops, templates, and community for people who want to go further.</p>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-6 mb-20 max-w-4xl mx-auto">
+      <div class="price-card rounded-2xl p-7">
+        <p class="kicker text-xs text-brandblue uppercase">Free</p>
+        <p class="font-display font-bold text-ink text-3xl mt-3">$0</p>
+        <p class="mt-4 text-sm leading-relaxed">The full YouTube library. No paywall, no email required.</p>
+      </div>
+      <div class="price-card is-featured rounded-2xl p-7">
+        <p class="kicker text-xs text-brandblue uppercase">Pro</p>
+        <p class="font-display font-bold text-ink text-3xl mt-3">$19<span class="text-sm font-normal text-fog">/mo</span></p>
+        <p class="mt-4 text-sm leading-relaxed">Workshops, templates, and the private community. Two months free if paid yearly.</p>
+      </div>
+      <div class="price-card rounded-2xl p-7">
+        <p class="kicker text-xs text-brandblue uppercase">Team</p>
+        <p class="font-display font-bold text-ink text-3xl mt-3">$15<span class="text-sm font-normal text-fog">/seat</span></p>
+        <p class="mt-4 text-sm leading-relaxed">Bring your whole staff in at a per-seat discount, billed together.</p>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Scholarship spots</h4>
+        <p class="mt-3 text-sm leading-relaxed">A limited number of free Pro memberships for career changers who ask.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Cancel anytime</h4>
+        <p class="mt-3 text-sm leading-relaxed">One click in account settings — no phone call or retention maze.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">No surprise charges</h4>
+        <p class="mt-3 text-sm leading-relaxed">You'll get an email a week before any renewal, every time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 MONEY & TIME -->
+<section id="money" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">09</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">Money &amp; Time</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mb-16">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">What this actually saves you</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">We ask members directly, and we publish the honest number — not the biggest one we could find.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 mb-20 max-w-3xl mx-auto text-center">
+      <div>
+        <p class="font-mono text-ink text-3xl font-semibold">5 hrs</p>
+        <p class="kicker text-xs uppercase mt-2 text-fog/70">Saved per week, on average</p>
+      </div>
+      <div>
+        <p class="font-mono text-ink text-3xl font-semibold">1,200+</p>
+        <p class="kicker text-xs uppercase mt-2 text-fog/70">Hours logged by members</p>
+      </div>
+      <div>
+        <p class="font-mono text-ink text-3xl font-semibold">$0</p>
+        <p class="kicker text-xs uppercase mt-2 text-fog/70">Cost to start</p>
+      </div>
+      <div>
+        <p class="font-mono text-ink text-3xl font-semibold">62</p>
+        <p class="kicker text-xs uppercase mt-2 text-fog/70">Scholarships funded so far</p>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A calculator for your own numbers</h4>
+        <p class="mt-3 text-sm leading-relaxed">Plug in your own tasks and see your estimated time back, not an average.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">See your time saved in the app</h4>
+        <p class="mt-3 text-sm leading-relaxed">A running total, updated as you finish tutorials and log wins.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">A community fund for scholarships</h4>
+        <p class="mt-3 text-sm leading-relaxed">A portion of every membership funds the scholarship spots above.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 BUILD FURTHER -->
+<section id="build" class="scroll-mt-24 py-24 lg:py-32 border-t border-ink/5 relative overflow-hidden">
+  <canvas class="wavy-canvas absolute inset-0 w-full h-full"></canvas>
+  <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(250,249,245,0.35), rgba(250,249,245,0.75) 38%, rgba(250,249,245,0.94) 65%, #faf9f5 100%);"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-baseline gap-4 mb-14">
+      <span class="section-num font-display font-extrabold text-3xl">10</span>
+      <h2 class="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em]">Build Further</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-start mb-14">
+      <h3 class="font-display font-semibold text-ink text-2xl sm:text-3xl leading-tight tracking-[-0.01em]">For the ones who want to go deeper</h3>
+      <div>
+        <p class="text-fog leading-relaxed text-lg">Still no coding required to start here — just the next layer, for members ready to build something of their own.</p>
+        <a href="#" class="nav-link kicker text-xs uppercase mt-5 inline-block pb-1">See the Build Further track &rarr;</a>
+      </div>
+    </div>
+
+    <div class="code-card rounded-2xl max-w-3xl mx-auto p-6 sm:p-8 mb-20 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto">
+      <p><span class="ln">01</span>  <span class="kw">task:</span> <span class="str">"sort this week's invoices into a spreadsheet"</span></p>
+      <p><span class="ln">02</span>  <span class="kw">connects_to:</span> <span class="val">Gmail, Google Sheets</span></p>
+      <p><span class="ln">03</span>  <span class="kw">runs:</span> <span class="val">every Monday, 8:00 AM</span></p>
+      <p><span class="ln">04</span>  <span class="kw">skill_level:</span> <span class="val">no coding required</span></p>
+      <p><span class="ln">05</span>  <span class="kw">status:</span> <span class="str">"ready to share with the community"</span></p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Build your own Claude tool</h4>
+        <p class="mt-3 text-sm leading-relaxed">For members ready to go past prompts into simple custom tools, explained step by step.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Connect Claude to your business software</h4>
+        <p class="mt-3 text-sm leading-relaxed">Walkthroughs for linking Claude to the systems you already run your business on.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Join the creator community</h4>
+        <p class="mt-3 text-sm leading-relaxed">A space for members building their own tools to swap what's working.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Share your automation with others</h4>
+        <p class="mt-3 text-sm leading-relaxed">Publish what you built so someone else can copy it in minutes.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Pitch us a tutorial idea</h4>
+        <p class="mt-3 text-sm leading-relaxed">The best member suggestions become actual episodes, credited to you.</p>
+      </div>
+      <div class="feature-cell pt-8">
+        <h4 class="font-display font-semibold text-ink">Open office hours with the team</h4>
+        <p class="mt-3 text-sm leading-relaxed">Monthly calls where you can ask us anything, on camera or off.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+<!-- ABOUT / GUIDE -->
+<section id="about" class="py-24 lg:py-32">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-2 gap-16 items-center">
+    <div class="relative">
+      <div class="absolute -inset-6 bg-brandblue/10 rounded-3xl blur-2xl"></div>
+      <div class="thumb relative rounded-2xl overflow-hidden aspect-[4/5]">
+        <img src="brand_assets/founder-photo.png" alt="Founder of AI Express recording a tutorial" class="w-full h-full object-cover" />
+      </div>
+    </div>
+
+    <div>
+      <p class="kicker text-brandblue text-xs uppercase">A guide who crossed, not an expert talking down</p>
+      <h2 class="font-display font-bold text-ink text-3xl sm:text-4xl lg:text-5xl tracking-[-0.02em] mt-4">
+        I started exactly where you are.
+      </h2>
+      <p class="mt-6 text-fog leading-relaxed text-lg">
+        AI Express exists because I got tired of tutorials that assumed I already knew how to code. So I figured it out the plain-English way — and now I'm holding the door open for the next person who's smart, ambitious, and just never touched a terminal.
+      </p>
+      <p class="mt-5 text-fog leading-relaxed text-lg">
+        Every video here is honest about what's easy, what takes 20 minutes the first time, and what agentic AI still can't do. No hype. Just what actually works.
+      </p>
+
+      <div class="mt-10 grid grid-cols-2 gap-6 max-w-sm">
+        <div class="border-l-2 border-brandblue/40 pl-4">
+          <p class="text-ink font-mono text-xl font-semibold">Weekly</p>
+          <p class="text-sm mt-1">New tutorials</p>
+        </div>
+        <div class="border-l-2 border-amber/60 pl-4">
+          <p class="text-ink font-mono text-xl font-semibold">Honest</p>
+          <p class="text-sm mt-1">Including the limits</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+<!-- FAQ -->
+<section id="faq" class="py-24 lg:py-32">
+  <div class="max-w-3xl mx-auto px-6 lg:px-10">
+    <div class="text-center">
+      <p class="kicker text-brandblue text-xs uppercase">Before you hit subscribe</p>
+      <h2 class="font-display font-bold text-ink text-3xl sm:text-4xl tracking-[-0.02em] mt-4">
+        A few honest answers
+      </h2>
+    </div>
+
+    <div class="mt-14 space-y-4">
+      <details class="card-surface rounded-2xl p-6 group" open>
+        <summary class="flex items-center justify-between cursor-pointer font-display font-semibold text-ink list-none">
+          Do I need any coding experience?
+          <svg class="w-5 h-5 text-brandblue transition-transform duration-300 group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        </summary>
+        <p class="mt-4 text-fog leading-relaxed">None. Every tutorial is built for people who've never opened a terminal. If a technical term shows up, we explain it in plain English first.</p>
+      </details>
+
+      <details class="card-surface rounded-2xl p-6 group">
+        <summary class="flex items-center justify-between cursor-pointer font-display font-semibold text-ink list-none">
+          How much time does this actually take?
+          <svg class="w-5 h-5 text-brandblue transition-transform duration-300 group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        </summary>
+        <p class="mt-4 text-fog leading-relaxed">We tell you upfront in every video. Most setups take about 20 minutes the first time, then seconds after that. No "it's so easy" fluff — just the real number.</p>
+      </details>
+
+      <details class="card-surface rounded-2xl p-6 group">
+        <summary class="flex items-center justify-between cursor-pointer font-display font-semibold text-ink list-none">
+          Is this affiliated with Anthropic or Claude?
+          <svg class="w-5 h-5 text-brandblue transition-transform duration-300 group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        </summary>
+        <p class="mt-4 text-fog leading-relaxed">No. AI Express is independent, so coverage stays honest — including the parts of these tools that still fall short.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- SUBSCRIBE / CTA -->
+<section id="subscribe" class="relative py-24 lg:py-32 overflow-hidden">
+  <div class="hero-gradient absolute inset-0"></div>
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[40rem] h-[40rem] rounded-full bg-brandblue/15 blur-3xl"></div>
+
+  <div class="relative max-w-3xl mx-auto px-6 lg:px-10 text-center">
+    <h2 class="font-display font-extrabold text-ink text-3xl sm:text-4xl lg:text-5xl tracking-[-0.02em]">
+      Get the next tutorial before it's public
+    </h2>
+    <p class="mt-5 text-fog text-lg leading-relaxed">
+      One email a week. One tool or technique you can use immediately. Unsubscribe whenever.
+    </p>
+
+    <form class="mt-10 flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+      <label for="email" class="sr-only">Email address</label>
+      <input
+        id="email"
+        type="email"
+        required
+        placeholder="you@email.com"
+        class="flex-1 rounded-full bg-ink/5 border border-ink/15 px-5 py-4 text-ink placeholder:text-fog/60 outline-none transition-colors duration-300 focus:border-brandblue/60"
+      />
+      <button type="submit" class="btn-primary rounded-full px-7 py-4 font-semibold transition-shadow duration-300 whitespace-nowrap">
+        Notify Me
+      </button>
+    </form>
+
+    <p class="mt-6 kicker text-xs uppercase text-fog/60">No spam. No jargon. Just AI, unlocked.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-ink/5 py-14">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 flex flex-col md:flex-row items-center justify-between gap-8">
+    <img src="brand_assets/AI_EXPRESS_LOGO.png" alt="AI Express" class="h-8 w-auto" />
+
+    <nav class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 kicker text-xs uppercase">
+      <a href="#how-it-works" class="nav-link pb-1">How It Works</a>
+      <a href="#agentic" class="nav-link pb-1">The Playbook</a>
+      <a href="#about" class="nav-link pb-1">About</a>
+      <a href="#faq" class="nav-link pb-1">FAQ</a>
+    </nav>
+
+    <div class="flex items-center gap-4">
+      <a href="#" aria-label="YouTube" class="w-10 h-10 rounded-full icon-badge flex items-center justify-center transition-colors duration-300 hover:bg-brandblue/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brandblue">
+        <svg class="w-4 h-4 text-brandblue" fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2 31 31 0 000 12a31 31 0 00.5 5.8 3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1A31 31 0 0024 12a31 31 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6z"/></svg>
+      </a>
+      <a href="#" aria-label="X" class="w-10 h-10 rounded-full icon-badge flex items-center justify-center transition-colors duration-300 hover:bg-brandblue/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brandblue">
+        <svg class="w-4 h-4 text-brandblue" fill="currentColor" viewBox="0 0 24 24"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6zm-1.2 18h1.7L6.4 4h-1.8z"/></svg>
+      </a>
+      <a href="#" aria-label="LinkedIn" class="w-10 h-10 rounded-full icon-badge flex items-center justify-center transition-colors duration-300 hover:bg-brandblue/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brandblue">
+        <svg class="w-4 h-4 text-brandblue" fill="currentColor" viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 11-.01 5 2.5 2.5 0 01.01-5zM.5 8.5h4.9V23H.5V8.5zm7.9 0h4.7v2h.07c.65-1.2 2.25-2.4 4.63-2.4 4.95 0 5.87 3.1 5.87 7.2V23h-4.9v-6.7c0-1.6 0-3.6-2.2-3.6-2.2 0-2.55 1.7-2.55 3.5V23H8.4V8.5z"/></svg>
+      </a>
+    </div>
+  </div>
+  <p class="text-center kicker text-xs uppercase text-fog/40 mt-10">&copy; 2026 AI Express. AI, Unlocked.</p>
+</footer>
+
+<!-- STICKY SECTION-JUMP PILL NAV -->
+<nav class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 kicker text-xs uppercase" aria-label="Jump to playbook section">
+  <div id="pill-menu" data-open="false" class="pill-menu absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-56 rounded-2xl overflow-hidden mockup-frame">
+    <a href="#agentic" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="agentic">01 &middot; Agentic AI</a>
+    <a href="#sidekick" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="sidekick">02 &middot; Your Sidekick</a>
+    <a href="#online" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="online">03 &middot; Learn Online</a>
+    <a href="#wins" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="wins">04 &middot; Real-World Wins</a>
+    <a href="#marketing" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="marketing">05 &middot; Marketing With AI</a>
+    <a href="#operations" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="operations">06 &middot; Daily Operations</a>
+    <a href="#app" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="app">07 &middot; The App</a>
+    <a href="#membership" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="membership">08 &middot; Membership</a>
+    <a href="#money" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="money">09 &middot; Money &amp; Time</a>
+    <a href="#build" class="pill-item block px-4 py-3 hover:bg-ink/5" data-id="build">10 &middot; Build Further</a>
+  </div>
+  <button id="pill-toggle" type="button" class="pill-nav-btn flex items-center gap-2 rounded-full px-5 py-3 mockup-frame text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brandblue" aria-haspopup="true" aria-expanded="false">
+    <span id="pill-label">The Playbook</span>
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>
+  </button>
+</nav>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('pill-toggle');
+    var menu = document.getElementById('pill-menu');
+    var label = document.getElementById('pill-label');
+
+    toggle.addEventListener('click', function () {
+      var open = menu.getAttribute('data-open') === 'true';
+      menu.setAttribute('data-open', open ? 'false' : 'true');
+      toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+
+    document.querySelectorAll('.pill-item').forEach(function (item) {
+      item.addEventListener('click', function () {
+        menu.setAttribute('data-open', 'false');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    var names = {
+      agentic: 'Agentic AI',
+      sidekick: 'Your Sidekick',
+      online: 'Learn Online',
+      wins: 'Real-World Wins',
+      marketing: 'Marketing With AI',
+      operations: 'Daily Operations',
+      app: 'The App',
+      membership: 'Membership',
+      money: 'Money & Time',
+      build: 'Build Further'
+    };
+
+    var sections = Object.keys(names)
+      .map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var id = entry.target.id;
+          label.textContent = names[id];
+          document.querySelectorAll('.pill-item').forEach(function (item) {
+            item.classList.toggle('is-active', item.getAttribute('data-id') === id);
+          });
+        }
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+
+    sections.forEach(function (section) { observer.observe(section); });
+  })();
+</script>
+
+<!-- ANIMATED WAVE BACKGROUND — every Playbook section (01–10) -->
+<script type="module">
+  import { createNoise3D } from "https://esm.sh/simplex-noise@4.0.3";
+
+  // A cool teal/blue/violet/pink arc, distinct from the page's warm
+  // cream/clay palette so it reads as an accent instead of blending in.
+  const waveColors = ['#2fb6c7', '#5b7fe0', '#a78bfa', '#e879a6'];
+  const backgroundFill = '#faf9f5';
+  const waveWidth = 22;
+  const waveOpacity = 0.22;
+  const waveAmplitude = 60;
+  const waveStep = 12;
+  const speed = 0.0012;
+
+  function initWavyBackground(canvas) {
+    const container = canvas.closest('section');
+    if (!container) return;
+
+    const ctx = canvas.getContext('2d');
+    // Each canvas gets its own independent noise field, so the ten sections
+    // don't all animate in lockstep with an identical pattern.
+    const noise3D = createNoise3D();
+
+    let w = 0;
+    let h = 0;
+    let nt = 0;
+    let animationId;
+
+    function resize() {
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      w = rect.width;
+      h = rect.height;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawWaves(count) {
+      // Anchor the wave band near the top of the section, where the heading
+      // and subhead actually sit, instead of the vertical center of the whole
+      // (potentially very tall) section — so the motion reads as being behind
+      // the text, not floating in empty space below it.
+      const bandCenter = Math.min(h * 0.42, 360);
+      for (let i = 0; i < count; i++) {
+        ctx.lineWidth = waveWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = waveColors[i % waveColors.length];
+
+        // Sample points, then draw a smoothed curve through their midpoints
+        // (rather than straight lineTo segments) so the wave reads as a clean
+        // sine-like line instead of a jagged, noisy polyline.
+        const points = [];
+        for (let x = 0; x <= w; x += waveStep) {
+          const y = noise3D(x / 800, 0.4 * i, nt) * waveAmplitude + bandCenter;
+          points.push([x, y]);
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(points[0][0], points[0][1]);
+        for (let p = 1; p < points.length - 1; p++) {
+          const [x0, y0] = points[p];
+          const [x1, y1] = points[p + 1];
+          const midX = (x0 + x1) / 2;
+          const midY = (y0 + y1) / 2;
+          ctx.quadraticCurveTo(x0, y0, midX, midY);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function render() {
+      nt += speed;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = backgroundFill;
+      ctx.fillRect(0, 0, w, h);
+
+      // "multiply" darkens overlapping strokes instead of washing them out
+      // to white, which is what "lighter" would do against a light backdrop.
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = waveOpacity;
+      drawWaves(waveColors.length);
+      ctx.globalCompositeOperation = 'source-over';
+
+      animationId = requestAnimationFrame(render);
+    }
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(container);
+    resize();
+    render();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animationId);
+      } else {
+        render();
+      }
+    });
+  }
+
+  document.querySelectorAll('canvas.wavy-canvas').forEach(initWavyBackground);
+</script>
+
+</body>
+</html>
